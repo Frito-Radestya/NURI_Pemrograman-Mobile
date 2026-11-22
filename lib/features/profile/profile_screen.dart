@@ -7,6 +7,7 @@ import '../../domain/models.dart';
 import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
 import '../consultation/consultation_screen.dart';
+import '../mother/mother_scan_screen.dart';
 import '../mother/pregnancy_screens.dart';
 import 'profile_cards.dart';
 import 'profile_sheets.dart';
@@ -195,6 +196,7 @@ class ProfileScreen extends ConsumerWidget {
                 pregnancy: pregnancy,
                 onShow: () => _showFamilyCode(context, ref, child, pregnancy),
                 onClaim: () => _claimChildFromPosyandu(context, ref),
+                onScan: () => _push(context, const MotherScanScreen()),
               ),
             ),
           ] else ...[

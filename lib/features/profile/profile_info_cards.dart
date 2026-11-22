@@ -12,12 +12,14 @@ class ProfileFamilyCodeCard extends StatelessWidget {
     required this.pregnancy,
     required this.onShow,
     required this.onClaim,
+    this.onScan,
   });
 
   final Child? child;
   final Pregnancy? pregnancy;
   final VoidCallback onShow;
   final VoidCallback onClaim;
+  final VoidCallback? onScan;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +59,7 @@ class ProfileFamilyCodeCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Buat QR izin akses untuk $subject (sekali pakai, 24 jam)',
+                      'Buat QR izin akses untuk $subject atau scan QR Kader',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppColors.muted,
@@ -66,14 +68,26 @@ class ProfileFamilyCodeCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (onScan != null) ...[
+                IconButton.filledTonal(
+                  onPressed: onScan,
+                  tooltip: 'Pindai QR Kader / Posyandu',
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.primarySoft,
+                    foregroundColor: AppColors.primaryDark,
+                  ),
+                  icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+                ),
+                const SizedBox(width: 6),
+              ],
               OutlinedButton(
                 onPressed: onShow,
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size(0, 38),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   textStyle: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 child: const Text('Buat QR'),

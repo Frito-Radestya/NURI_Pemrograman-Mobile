@@ -55,8 +55,8 @@ class KaderQuickMenu extends StatelessWidget {
               onTap: onAddTarget,
             ),
             _KaderMenuItem(
-              icon: Icons.support_agent_rounded,
-              label: 'Atur Bidan',
+              icon: Icons.badge_rounded,
+              label: 'Jadwal Tim',
               onTap: onNakes,
             ),
           ],

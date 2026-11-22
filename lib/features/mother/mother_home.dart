@@ -16,6 +16,7 @@ import '../profile/profile_sheets.dart';
 import 'diary_screen.dart';
 import 'food_flow.dart';
 import 'growth_screens.dart';
+import 'mother_scan_screen.dart';
 import 'pregnancy_screens.dart';
 import 'recommendation_screen.dart';
 import 'widgets/mother_for_you_card.dart';
@@ -383,6 +384,45 @@ class MotherHomeScreen extends ConsumerWidget {
                             ),
                             const SizedBox(width: 8),
                             GestureDetector(
+                              onTap: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const MotherScanScreen(),
+                                  ),
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 7,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: AppColors.primarySoft,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.qr_code_scanner_rounded,
+                                      size: 15,
+                                      color: AppColors.primaryDark,
+                                    ),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      'Scan',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.primaryDark,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            GestureDetector(
                               onTap: () => _showConnectPosyanduSheet(
                                 context,
                                 ref,
@@ -399,7 +439,7 @@ class MotherHomeScreen extends ConsumerWidget {
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Text(
-                                  'Sambung',
+                                  'Kode',
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,

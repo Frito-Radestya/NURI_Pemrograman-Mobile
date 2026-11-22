@@ -88,7 +88,7 @@ class _RosterScreenState extends ConsumerState<RosterScreen> {
           borderRadius: 32,
           padding: EdgeInsets.fromLTRB(
             20,
-            widget.embedded ? MediaQuery.paddingOf(context).top + 8 : 12,
+            MediaQuery.paddingOf(context).top + 10,
             20,
             20,
           ),

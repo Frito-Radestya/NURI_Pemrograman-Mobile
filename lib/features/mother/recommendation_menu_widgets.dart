@@ -373,58 +373,83 @@ class RecommendationMenuCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Row(
+          const Divider(height: 1, color: AppColors.line),
+          const SizedBox(height: 8),
+          // Baris indikator gizi (wrap fleksibel agar tidak overflow)
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Icon(
-                Icons.local_fire_department_rounded,
-                size: 15,
-                color: AppColors.amber,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.local_fire_department_rounded,
+                    size: 14,
+                    color: AppColors.amber,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    '${menu.kcal} kkal',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 3),
-              Text(
-                '${menu.kcal} kkal',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.fitness_center_rounded,
+                    size: 14,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    '${menu.protein}g prot',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              const Icon(
-                Icons.fitness_center_rounded,
-                size: 14,
-                color: AppColors.primary,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.bloodtype_rounded,
+                    size: 14,
+                    color: AppColors.coral,
+                  ),
+                  const SizedBox(width: 2),
+                  Text(
+                    '${menu.ironMg.toStringAsFixed(1)}mg Fe',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 3),
-              Text(
-                '${menu.protein}g prot',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
-                ),
-              ),
-              const SizedBox(width: 10),
-              const Icon(
-                Icons.bloodtype_rounded,
-                size: 14,
-                color: AppColors.coral,
-              ),
-              const SizedBox(width: 2),
-              Text(
-                '${menu.ironMg.toStringAsFixed(1)}mg Fe',
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.muted,
-                ),
-              ),
-              const Spacer(),
+            ],
+          ),
+          const SizedBox(height: 8),
+          // Baris aksi (Resep & Catat)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
               TextButton(
                 onPressed: onRecipe,
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 32),
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 child: const Text(
@@ -433,7 +458,7 @@ class RecommendationMenuCard extends StatelessWidget {
                 ),
               ),
               if (onLogMeal != null) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: 8),
                 FilledButton.tonalIcon(
                   onPressed: onLogMeal,
                   style: FilledButton.styleFrom(
@@ -441,7 +466,7 @@ class RecommendationMenuCard extends StatelessWidget {
                     foregroundColor: Colors.white,
                     minimumSize: const Size(0, 32),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: 12,
                       vertical: 4,
                     ),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,

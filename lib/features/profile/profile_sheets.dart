@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
@@ -9,6 +10,7 @@ import '../../domain/models.dart';
 import '../../domain/pregnancy/pregnancy_calculator.dart';
 import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
+import '../mother/mother_scan_screen.dart';
 
 class FamilyCodeGeneratorSheet extends ConsumerStatefulWidget {
   const FamilyCodeGeneratorSheet({
@@ -191,7 +193,18 @@ class _FamilyCodeGeneratorSheetState
           ],
           const SizedBox(height: 14),
           NuriButton(
-            label: 'Masukkan Kode Posyandu',
+            label: 'Pindai QR Kader / Posyandu',
+            icon: Icons.qr_code_scanner_rounded,
+            onPressed: () {
+              Navigator.of(context).pop();
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MotherScanScreen()),
+              );
+            },
+          ),
+          const SizedBox(height: 8),
+          NuriButton(
+            label: 'Masukkan Kode Manual',
             variant: NuriButtonVariant.outlined,
             onPressed: () async {
               Navigator.of(context).pop();
@@ -214,6 +227,7 @@ class _FamilyCodeGeneratorSheetState
           const SizedBox(height: 8),
           NuriButton(
             label: 'Tutup',
+            variant: NuriButtonVariant.secondary,
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
@@ -697,36 +711,73 @@ class PosyanduQrSheet extends StatelessWidget {
             style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
           ),
           const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.line),
-            ),
-            child: QrImageView(
-              data: cleanCode,
-              version: QrVersions.auto,
-              size: 190,
-              backgroundColor: Colors.white,
-              eyeStyle: const QrEyeStyle(
-                eyeShape: QrEyeShape.square,
-                color: AppColors.primaryDark,
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.line),
               ),
-              dataModuleStyle: const QrDataModuleStyle(
-                dataModuleShape: QrDataModuleShape.square,
-                color: AppColors.primaryDark,
+              child: QrImageView(
+                data: cleanCode,
+                version: QrVersions.auto,
+                size: 190,
+                backgroundColor: Colors.white,
+                eyeStyle: const QrEyeStyle(
+                  eyeShape: QrEyeShape.square,
+                  color: AppColors.primaryDark,
+                ),
+                dataModuleStyle: const QrDataModuleStyle(
+                  dataModuleShape: QrDataModuleShape.square,
+                  color: AppColors.primaryDark,
+                ),
               ),
             ),
           ),
           const SizedBox(height: 12),
-          SelectableText(
-            cleanCode,
-            style: const TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 13.5,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.8,
+          Center(
+            child: InkWell(
+              onTap: () {
+                Clipboard.setData(ClipboardData(text: cleanCode));
+                showNuriSnack(
+                  context,
+                  'Kode Posyandu "$cleanCode" berhasil disalin!',
+                );
+              },
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSubtle,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.line),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SelectableText(
+                      cleanCode,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                        color: AppColors.primaryDark,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(
+                      Icons.copy_rounded,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 14),

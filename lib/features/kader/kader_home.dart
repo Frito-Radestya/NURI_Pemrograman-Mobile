@@ -7,7 +7,6 @@ import '../../data/app_selectors.dart';
 import '../../domain/models.dart';
 import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
-import '../consultation/consultation_screen.dart';
 import 'add_target_screen.dart';
 import 'kader_home_snapshot.dart';
 import 'kader_home_widgets.dart';
@@ -15,6 +14,7 @@ import 'followup_screen.dart';
 import 'recap_screen.dart';
 import 'roster_screen.dart';
 import 'scan_screen.dart';
+import 'staff_schedule_screen.dart';
 
 class KaderHomeScreen extends ConsumerWidget {
   const KaderHomeScreen({super.key});
@@ -239,7 +239,7 @@ class KaderHomeScreen extends ConsumerWidget {
                     onScan: () => _push(context, const ScanScreen()),
                     onFollowUp: () =>
                         _push(context, const FollowUpScreen(embedded: false)),
-                    onNakes: () => _push(context, const ConsultationScreen()),
+                    onNakes: () => _push(context, const StaffScheduleScreen()),
                   ),
                   const SizedBox(height: 16),
                   KaderNutritionSnapshot(

@@ -272,7 +272,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen>
                         GestureDetector(
                           onTap: () => _pickImage(ImageSource.camera),
                           child: const Pill(
-                            label: 'Kamera AI • 9router',
+                            label: 'Kamera AI NURI',
                             icon: Icons.auto_awesome_rounded,
                             background: AppColors.secondaryContainer,
                             foreground: AppColors.onSecondaryContainer,
@@ -406,7 +406,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen>
                                                   ),
                                               child: Text(
                                                 _analyzing
-                                                    ? 'AI 9router menganalisis gizi makanan…'
+                                                    ? 'AI menganalisis gizi makanan…'
                                                     : 'Menunggu foto…',
                                                 textAlign: TextAlign.center,
                                                 style: const TextStyle(
@@ -517,7 +517,7 @@ class _FoodCameraScreenState extends State<FoodCameraScreen>
                           ),
                         ),
                         const Text(
-                          'Foto dianalisis otomatis oleh AI gizi (9router). '
+                          'Foto dianalisis otomatis oleh AI gizi NURI. '
                           'Porsi & menu tetap dapat diubah.',
                           textAlign: TextAlign.center,
                           style: TextStyle(

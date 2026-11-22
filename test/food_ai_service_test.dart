@@ -51,7 +51,7 @@ void main() {
 
       final item = items.single;
       expect(item.food.id, startsWith('ai_'));
-      expect(item.food.source, 'AI Vision 9router');
+      expect(item.food.source, 'AI Vision Groq');
       expect(item.food.energyKcal, 266);
       expect(item.toLogItem().kcal, closeTo(532, 0.001));
     });
