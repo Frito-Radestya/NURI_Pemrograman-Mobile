@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/app_controller.dart';
 import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
+import '../kader/scan_widgets.dart';
 import '../profile/profile_sheets.dart';
 
 class MotherScanScreen extends ConsumerStatefulWidget {
@@ -155,46 +156,32 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // Kamera scanner
-          if (_scannerController != null)
-            MobileScanner(
-              controller: _scannerController!,
-              onDetect: (capture) {
-                final barcodes = capture.barcodes;
-                for (final barcode in barcodes) {
-                  final val = barcode.rawValue;
-                  if (val != null && val.isNotEmpty) {
-                    _handleBarcode(val);
-                    break;
-                  }
-                }
-              },
-            ),
-
-          // Dark overlay with cut out frame
-          SafeArea(
-            child: Column(
-              children: [
-                // Top Header
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Column(
+          children: [
+            CurvedHeader(
+              borderRadius: 32,
+              padding: EdgeInsets.fromLTRB(
+                20,
+                MediaQuery.paddingOf(context).top + 8,
+                20,
+                20,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
                         child: Container(
-                          width: 40,
-                          height: 40,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.5),
+                            color: Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -204,156 +191,286 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
                           ),
                         ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 6,
+                          horizontal: 8,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          'Pindai QR Kader / Posyandu',
-                          style: TextStyle(
-                            fontFamily: 'Nunito',
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.pill,
                           ),
                         ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.circle,
+                              size: 6,
+                              color: AppColors.secondaryFixed,
+                            ),
+                            SizedBox(width: 5),
+                            Text(
+                              'Pindai QR',
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
+                      const Spacer(),
                       GestureDetector(
-                        onTap: () {
-                          _scannerController?.toggleTorch();
+                        onTap: () async {
+                          await _scannerController?.toggleTorch();
                           setState(() => _torchOn = !_torchOn);
                         },
                         child: Container(
-                          width: 40,
-                          height: 40,
+                          width: 34,
+                          height: 34,
                           decoration: BoxDecoration(
                             color: _torchOn
-                                ? AppColors.primary
-                                : Colors.black.withValues(alpha: 0.5),
+                                ? AppColors.secondaryFixed
+                                : Colors.black.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             _torchOn
-                                ? Icons.flash_on_rounded
-                                : Icons.flash_off_rounded,
-                            color: Colors.white,
-                            size: 20,
+                                ? Icons.flashlight_on_rounded
+                                : Icons.flashlight_off_rounded,
+                            size: 16,
+                            color: _torchOn
+                                ? AppColors.primary
+                                : Colors.white,
                           ),
                         ),
                       ),
                     ],
                   ),
-                ),
-
-                const Spacer(),
-
-                // Target box with animated scan line
-                Center(
-                  child: Container(
-                    width: 250,
-                    height: 250,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: AppColors.primary,
-                        width: 2.5,
-                      ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Pindai QR Posyandu',
+                    style: TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.white,
+                      letterSpacing: -0.3,
                     ),
+                  ),
+                  const SizedBox(height: 2),
+                  const Text(
+                    'Arahkan kamera ke QR Posyandu milik Kader untuk menyambungkan akun',
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 11.5,
+                      color: Colors.white70,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: AspectRatio(
+                  aspectRatio: 1.1,
+                  child: AppCard(
+                    padding: const EdgeInsets.all(8),
                     child: Stack(
                       children: [
-                        AnimatedBuilder(
-                          animation: _line,
-                          builder: (context, _) => Positioned(
-                            top: _line.value * 230,
-                            left: 10,
-                            right: 10,
-                            child: Container(
-                              height: 2,
-                              decoration: BoxDecoration(
-                                color: AppColors.primary,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(
-                                      alpha: 0.8,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: MobileScanner(
+                            controller: _scannerController,
+                            onDetect: (capture) {
+                              for (final barcode in capture.barcodes) {
+                                final val = barcode.rawValue;
+                                if (val != null && val.isNotEmpty) {
+                                  _handleBarcode(val);
+                                  break;
+                                }
+                              }
+                            },
+                            errorBuilder: (context, error) {
+                              return Container(
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: [
+                                      Color(0xFF1E293B),
+                                      Color(0xFF0F172A),
+                                    ],
+                                  ),
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.qr_code_2_rounded,
+                                    size: 110,
+                                    color: Colors.white.withValues(alpha: 0.1),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        const ScannerCorners(),
+                        Positioned.fill(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(22),
+                            child: AnimatedBuilder(
+                              animation: _line,
+                              builder: (context, child) => Align(
+                                alignment: Alignment(
+                                  0,
+                                  _line.value * 1.7 - 0.85,
+                                ),
+                                child: Container(
+                                  height: 3,
+                                  margin: const EdgeInsets.symmetric(
+                                    horizontal: 30,
+                                  ),
+                                  decoration: const BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.transparent,
+                                        AppColors.secondaryFixed,
+                                        Colors.transparent,
+                                      ],
                                     ),
-                                    blurRadius: 8,
-                                    spreadRadius: 2,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.secondaryFixed,
+                                        blurRadius: 14,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 14,
+                          left: 0,
+                          right: 0,
+                          child: Center(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.secondaryFixed,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    _scanning
+                                        ? 'Membaca kode…'
+                                        : 'Mendeteksi QR…',
+                                    style: const TextStyle(
+                                      fontFamily: 'Inter',
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
                           ),
                         ),
+                        if (_scanning)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.65,
+                                ),
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              child: const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.secondaryFixed,
+                                  strokeWidth: 2.5,
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
                 ),
-
-                const SizedBox(height: 20),
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 32),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: const Text(
-                    'Arahkan kamera ke QR Posyandu milik Kader atau Admin untuk menyambungkan akun',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: 'Inter',
-                      fontSize: 12,
-                      color: Colors.white,
-                      height: 1.35,
-                    ),
-                  ),
-                ),
-
-                const Spacer(),
-
-                // Bottom Manual Button
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: _manualCode,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.onSurface,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      icon: const Icon(
-                        Icons.keyboard_outlined,
-                        size: 20,
-                        color: AppColors.primaryDark,
-                      ),
-                      label: const Text(
-                        'Ketik Kode Manual',
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: AppCard(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: const BoxDecoration(
+                            color: AppColors.surfaceContainerLow,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.center_focus_strong_rounded,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Expanded(
+                          child: Text(
+                            'Arahkan kamera ke QR Code Posyandu di ponsel Kader atau lembar cetak.',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppColors.onSurfaceVariant,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    NuriButton(
+                      label: 'Ketik Kode Manual',
+                      icon: Icons.keyboard_alt_outlined,
+                      onPressed: _scanning ? null : _manualCode,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

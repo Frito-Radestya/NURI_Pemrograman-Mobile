@@ -37,28 +37,27 @@ class KaderQuickMenu extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _KaderMenuItem(
+            Expanded(child: _KaderMenuItem(
               icon: Icons.groups_rounded,
               label: 'Daftar Sasaran',
               onTap: onRoster,
-            ),
-            _KaderMenuItem(
+            )),
+            Expanded(child: _KaderMenuItem(
               icon: Icons.qr_code_scanner_rounded,
               label: 'Scan QR KMS',
               onTap: onScan,
-            ),
-            _KaderMenuItem(
+            )),
+            Expanded(child: _KaderMenuItem(
               icon: Icons.person_add_rounded,
               label: 'Tambah Sasaran',
               onTap: onAddTarget,
-            ),
-            _KaderMenuItem(
+            )),
+            Expanded(child: _KaderMenuItem(
               icon: Icons.badge_rounded,
               label: 'Jadwal Tim',
               onTap: onNakes,
-            ),
+            )),
           ],
         ),
       ],
@@ -85,9 +84,7 @@ class _KaderMenuItem extends StatelessWidget {
         onTap();
       },
       borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        width: 72,
-        child: Column(
+      child: Column(
           children: [
             Container(
               width: 52,
@@ -116,7 +113,6 @@ class _KaderMenuItem extends StatelessWidget {
               ),
             ),
           ],
-        ),
       ),
     );
   }
