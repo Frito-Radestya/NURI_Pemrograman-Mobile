@@ -92,7 +92,7 @@ class MotherHomeScreen extends ConsumerWidget {
                   20,
                   MediaQuery.paddingOf(context).top + 8,
                   20,
-                  24,
+                  20,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -138,54 +138,7 @@ class MotherHomeScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '${formatWeekday(today)}, ${formatDateId(today, withYear: false)}',
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.secondaryFixed,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Container(
-                            width: 5,
-                            height: 5,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: state.isPosyanduConnected
-                                  ? AppColors.secondaryFixed
-                                  : Colors.white60,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            state.isPosyanduConnected
-                                ? 'Posyandu Aktif'
-                                : 'Belum Tersambung Posyandu',
-                            style: const TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 10.5,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
                       '${_greeting()}, ${user.name.split(' ').first}!',
                       style: const TextStyle(
@@ -196,262 +149,26 @@ class MotherHomeScreen extends ConsumerWidget {
                         letterSpacing: -0.3,
                       ),
                     ),
-                    if (state.isPosyanduConnected &&
-                        state.nextPosyanduDate != null) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.95),
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x25000000),
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
+                    const SizedBox(height: 10),
+                    _PosyanduStatusBar(
+                      connected: state.isPosyanduConnected,
+                      title: state.isPosyanduConnected
+                          ? state.posyanduName
+                          : 'Sambungkan Posyandu',
+                      subtitle: state.isPosyanduConnected
+                          ? (state.nextPosyanduDate == null
+                                ? 'Jadwal menyusul'
+                                : '${formatDateId(state.nextPosyanduDate!)} • Penimbangan balita')
+                          : 'Hubungkan akun Anda dengan kader posyandu',
+                      onTap: state.isPosyanduConnected
+                          ? () => _showPosyanduSheet(context, state)
+                          : () => _showConnectOptions(
+                              context,
+                              ref,
+                              child,
+                              pregnancy,
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                gradient: AppGradients.secondary,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.calendar_month_rounded,
-                                    size: 20,
-                                    color: AppColors.primary,
-                                  ),
-                                  Text(
-                                    'JADWAL',
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.w900,
-                                      color: AppColors.primary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 1.5,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.secondaryContainer,
-                                      borderRadius: BorderRadius.circular(
-                                        AppRadius.pill,
-                                      ),
-                                    ),
-                                    child: const Text(
-                                      'Jadwal Terdekat',
-                                      style: TextStyle(
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.onSecondaryContainer,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    state.posyanduName,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontFamily: 'Nunito',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.onSurface,
-                                    ),
-                                  ),
-                                  Text(
-                                    '${formatDateId(state.nextPosyanduDate!)} • Penimbangan Balita',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () => _showPosyanduSheet(context, state),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 6,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'Lihat',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    SizedBox(width: 2),
-                                    Icon(
-                                      Icons.arrow_forward_rounded,
-                                      size: 13,
-                                      color: Colors.white,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                    if (!state.isPosyanduConnected) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.95),
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x25000000),
-                              blurRadius: 12,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceContainerLow,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: const Icon(
-                                Icons.qr_code_2_rounded,
-                                size: 22,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Sambungkan Posyandu',
-                                    style: TextStyle(
-                                      fontFamily: 'Nunito',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.onSurface,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Hubungkan akun dengan Kader Posyandu untuk jadwal & layanan bidan',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: AppColors.onSurfaceVariant,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) => const MotherScanScreen(),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primarySoft,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.qr_code_scanner_rounded,
-                                      size: 15,
-                                      color: AppColors.primaryDark,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Scan',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.primaryDark,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            GestureDetector(
-                              onTap: () => _showConnectPosyanduSheet(
-                                context,
-                                ref,
-                                child,
-                                pregnancy,
-                              ),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 7,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: const Text(
-                                  'Kode',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
                   ],
                 ),
               ),
@@ -784,6 +501,58 @@ class MotherHomeScreen extends ConsumerWidget {
     );
   }
 
+  void _showConnectOptions(
+    BuildContext context,
+    WidgetRef ref,
+    Child? child,
+    Pregnancy? pregnancy,
+  ) {
+    showNuriSheet<void>(
+      context: context,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Hubungkan Posyandu',
+              style: Theme.of(sheetContext).textTheme.titleLarge,
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Pilih cara menyambungkan akun dengan kader posyandu.',
+              style: TextStyle(fontSize: 13, color: AppColors.muted),
+            ),
+            const SizedBox(height: 16),
+            NuriButton(
+              label: 'Scan QR dari kader',
+              icon: Icons.qr_code_scanner_rounded,
+              onPressed: () {
+                Navigator.of(sheetContext).pop();
+                _push(context, const MotherScanScreen());
+              },
+            ),
+            const SizedBox(height: 10),
+            NuriButton(
+              label: child != null || pregnancy != null
+                  ? 'Buat kode untuk kader'
+                  : 'Masukkan kode posyandu',
+              icon: child != null || pregnancy != null
+                  ? Icons.qr_code_rounded
+                  : Icons.keyboard_rounded,
+              variant: NuriButtonVariant.secondary,
+              onPressed: () {
+                Navigator.of(sheetContext).pop();
+                _showConnectPosyanduSheet(context, ref, child, pregnancy);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _showConnectPosyanduSheet(
     BuildContext context,
     WidgetRef ref,
@@ -817,5 +586,79 @@ class MotherHomeScreen extends ConsumerWidget {
     } else {
       showNuriSnack(context, 'Akun berhasil tersambung dengan Posyandu!');
     }
+  }
+}
+
+/// Ringkasan posyandu yang ringkas: satu baris untuk jadwal maupun koneksi.
+class _PosyanduStatusBar extends StatelessWidget {
+  const _PosyanduStatusBar({
+    required this.connected,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final bool connected;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return NuriTapScale(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              connected ? Icons.calendar_month_rounded : Icons.link_rounded,
+              size: 17,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: Colors.white.withValues(alpha: 0.78),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 18,
+              color: Colors.white.withValues(alpha: 0.78),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

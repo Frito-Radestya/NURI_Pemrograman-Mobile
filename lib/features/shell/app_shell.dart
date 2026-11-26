@@ -23,6 +23,7 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   int _index = 0;
+  final Set<int> _visited = {0};
 
   static MealType mealForNow() {
     final hour = DateTime.now().hour;
@@ -143,7 +144,11 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: IndexedStack(index: safeIndex, children: pages),
+      body: _NuriTabView(
+        index: safeIndex,
+        visited: _visited,
+        children: pages,
+      ),
       bottomNavigationBar: NuriBottomNav(
         items: items,
         selectedIndex: safeIndex,
@@ -152,9 +157,56 @@ class _AppShellState extends ConsumerState<AppShell> {
             _openQuickLog();
             return;
           }
-          setState(() => _index = index);
+          if (index == _index) return;
+          setState(() {
+            _index = index;
+            _visited.add(index);
+          });
         },
       ),
+    );
+  }
+}
+
+/// Menjaga state tiap tab, tetapi hanya membangun tab yang sudah pernah dibuka.
+/// Perpindahan tab memakai fade singkat agar tidak terasa "patah".
+class _NuriTabView extends StatelessWidget {
+  const _NuriTabView({
+    required this.index,
+    required this.visited,
+    required this.children,
+  });
+
+  final int index;
+  final Set<int> visited;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (var i = 0; i < children.length; i++)
+          if (visited.contains(i))
+            Offstage(
+              offstage: i != index,
+              child: TickerMode(
+                enabled: i == index,
+                child: IgnorePointer(
+                  ignoring: i != index,
+                  child: RepaintBoundary(
+                    child: AnimatedOpacity(
+                      opacity: i == index ? 1 : 0,
+                      duration: Duration(milliseconds: reduce ? 0 : 180),
+                      curve: Curves.easeOutCubic,
+                      child: children[i],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+      ],
     );
   }
 }

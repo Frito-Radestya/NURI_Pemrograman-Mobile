@@ -18,6 +18,7 @@ class MotherPregnancyHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -45,14 +46,19 @@ class MotherPregnancyHero extends StatelessWidget {
                 bold: true,
               ),
               const Spacer(),
-              Text(
-                progress.daysToHpl >= 0
-                    ? '${progress.daysToHpl} hari menuju HPL'
-                    : 'Sudah waktunya',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white.withValues(alpha: 0.85),
+              Flexible(
+                child: Text(
+                  progress.daysToHpl >= 0
+                      ? '${progress.daysToHpl} hari lagi'
+                      : 'Sudah waktunya',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
                 ),
               ),
             ],
@@ -83,7 +89,7 @@ class MotherPregnancyHero extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: progress.progress),
-              duration: const Duration(milliseconds: 800),
+              duration: Duration(milliseconds: reduce ? 0 : 800),
               curve: Curves.easeOutCubic,
               builder: (context, value, child) => Stack(
                 children: [

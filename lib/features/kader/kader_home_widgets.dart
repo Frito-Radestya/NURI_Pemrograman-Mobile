@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../domain/models.dart';
+import '../../shared/ui.dart';
 import '../../shared/widgets.dart';
 
 class KaderQuickMenu extends StatelessWidget {
@@ -27,7 +27,7 @@ class KaderQuickMenu extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Menu Cepat Kader',
+          'Menu cepat',
           style: TextStyle(
             fontFamily: 'Nunito',
             fontSize: 16,
@@ -37,26 +37,44 @@ class KaderQuickMenu extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _KaderMenuItem(
-              icon: Icons.groups_rounded,
-              label: 'Daftar Sasaran',
-              onTap: onRoster,
+            Expanded(
+              child: _KaderActionCard(
+                icon: Icons.groups_rounded,
+                label: 'Daftar sasaran',
+                caption: 'Lihat roster',
+                primary: true,
+                onTap: onRoster,
+              ),
             ),
-            _KaderMenuItem(
-              icon: Icons.qr_code_scanner_rounded,
-              label: 'Scan QR KMS',
-              onTap: onScan,
+            const SizedBox(width: 10),
+            Expanded(
+              child: _KaderActionCard(
+                icon: Icons.qr_code_scanner_rounded,
+                label: 'Scan QR KMS',
+                caption: 'Sambung ibu',
+                primary: false,
+                onTap: onScan,
+              ),
             ),
-            _KaderMenuItem(
+          ],
+        ),
+        Wrap(
+          spacing: 2,
+          children: [
+            _KaderQuickLink(
               icon: Icons.person_add_rounded,
-              label: 'Tambah Sasaran',
+              label: 'Tambah',
               onTap: onAddTarget,
             ),
-            _KaderMenuItem(
+            _KaderQuickLink(
+              icon: Icons.assignment_rounded,
+              label: 'Tindak lanjut',
+              onTap: onFollowUp,
+            ),
+            _KaderQuickLink(
               icon: Icons.badge_rounded,
-              label: 'Jadwal Tim',
+              label: 'Jadwal tim',
               onTap: onNakes,
             ),
           ],
@@ -66,8 +84,78 @@ class KaderQuickMenu extends StatelessWidget {
   }
 }
 
-class _KaderMenuItem extends StatelessWidget {
-  const _KaderMenuItem({
+class _KaderActionCard extends StatelessWidget {
+  const _KaderActionCard({
+    required this.icon,
+    required this.label,
+    required this.caption,
+    required this.primary,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String caption;
+  final bool primary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return NuriTapScale(
+      haptic: true,
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+        decoration: BoxDecoration(
+          color: primary ? AppColors.primarySoft : AppColors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: primary ? AppShadows.soft : null,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              size: 21,
+              color: primary ? AppColors.primaryDark : AppColors.primary,
+            ),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Nunito',
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.onSurface,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _KaderQuickLink extends StatelessWidget {
+  const _KaderQuickLink({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -79,44 +167,18 @@ class _KaderMenuItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: SizedBox(
-        width: 72,
-        child: Column(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                gradient: AppGradients.button,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: AppShadows.glow,
-              ),
-              child: Icon(
-                icon,
-                size: 24,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
-        ),
+    return TextButton.icon(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        minimumSize: const Size(0, 34),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        foregroundColor: AppColors.primaryDark,
+      ),
+      icon: Icon(icon, size: 17),
+      label: Text(
+        label,
+        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
       ),
     );
   }
@@ -297,43 +359,48 @@ class KaderSessionCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Cakupan Kehadiran (D/S)',
-                          style: TextStyle(
-                            fontSize: 11,
-                            color: AppColors.onSurfaceVariant,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        RichText(
-                          text: TextSpan(
-                            text: '$present',
-                            style: const TextStyle(
-                              fontFamily: 'Nunito',
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.primary,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Cakupan Kehadiran (D/S)',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.onSurfaceVariant,
+                              fontWeight: FontWeight.w500,
                             ),
-                            children: [
-                              TextSpan(
-                                text: ' / $target Balita Sasaran',
-                                style: const TextStyle(
-                                  fontFamily: 'Inter',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.normal,
-                                  color: AppColors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text.rich(
+                            TextSpan(
+                              text: '$present',
+                              style: const TextStyle(
+                                fontFamily: 'Nunito',
+                                fontSize: 26,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: ' / $target balita',
+                                  style: const TextStyle(
+                                    fontFamily: 'Inter',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.normal,
+                                    color: AppColors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
@@ -382,51 +449,50 @@ class KaderSessionCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    if (followUpCount > 0)
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.warning_rounded,
-                            size: 15,
-                            color: AppColors.red,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '$followUpCount Butuh Tindak Lanjut',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.red,
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      const Row(
+                    Expanded(
+                      child: Row(
                         children: [
                           Icon(
-                            Icons.check_circle_rounded,
+                            followUpCount > 0
+                                ? Icons.warning_rounded
+                                : Icons.check_circle_rounded,
                             size: 15,
-                            color: AppColors.primary,
+                            color: followUpCount > 0
+                                ? AppColors.red
+                                : AppColors.primary,
                           ),
-                          SizedBox(width: 4),
-                          Text(
-                            'Semua terpantau',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              followUpCount > 0
+                                  ? '$followUpCount butuh tindak lanjut'
+                                  : 'Semua terpantau',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: followUpCount > 0
+                                    ? AppColors.red
+                                    : AppColors.primary,
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    Text(
-                      '$notPresent Belum Hadir',
-                      style: const TextStyle(
-                        fontSize: 11,
-                        color: AppColors.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        '$notPresent belum hadir',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppColors.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],

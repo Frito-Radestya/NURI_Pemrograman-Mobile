@@ -319,13 +319,14 @@ class _CalorieRing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
     final safe = percent.clamp(0.0, 1.0);
     return SizedBox(
       width: 68,
       height: 68,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: safe),
-        duration: const Duration(milliseconds: 700),
+        duration: Duration(milliseconds: reduce ? 0 : 700),
         curve: Curves.easeOutCubic,
         builder: (context, value, child) => Stack(
           alignment: Alignment.center,
