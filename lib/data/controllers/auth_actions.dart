@@ -43,6 +43,28 @@ extension AuthActions on AppController {
     return users;
   }
 
+  /// Akun baru tidak boleh mewarisi data klinis akun demo yang sudah ada di
+  /// perangkat. Data milik akun akan diambil kembali dari Firestore setelah
+  /// login (bila ada).
+  AppState _withoutDemoClinicalData(AppState state) => state.copyWith(
+    children: const [],
+    pregnancies: const [],
+    foodLogs: const [],
+    roster: const [],
+    sessions: const [],
+    accessGrants: const [],
+    linkCodes: const [],
+    selectedChildId: null,
+    nextPosyanduDate: null,
+    posyanduName: '',
+    posyanduArea: '',
+    assignedNakesIds: const {},
+    chatMessages: const {},
+    pendingWrites: 0,
+    lastSyncAt: null,
+    pregnancyContext: true,
+  );
+
   Future<String?> login(
     String email,
     String password, {
@@ -156,32 +178,16 @@ extension AuthActions on AppController {
             authUid: session.uid,
           );
 
-    commitState(
-      currentState.copyWith(
-        users: _upsertUser(user),
-        currentUserId: user.id,
-        landingSeen: true,
-        onboardingSeen: isNewUser ? false : currentState.onboardingSeen,
-        consentAccepted: isNewUser
-            ? (role == UserRole.cadre)
-            : currentState.consentAccepted,
-        roster: isNewUser && role == UserRole.cadre
-            ? const []
-            : currentState.roster,
-        sessions: isNewUser && role == UserRole.cadre
-            ? const []
-            : currentState.sessions,
-        posyanduName: isNewUser && role == UserRole.cadre
-            ? ''
-            : currentState.posyanduName,
-        posyanduArea: isNewUser && role == UserRole.cadre
-            ? ''
-            : currentState.posyanduArea,
-        assignedNakesIds: isNewUser
-            ? const {}
-            : currentState.assignedNakesIds,
-      ),
+    final nextState = currentState.copyWith(
+      users: _upsertUser(user),
+      currentUserId: user.id,
+      landingSeen: true,
+      onboardingSeen: isNewUser ? false : currentState.onboardingSeen,
+      consentAccepted: isNewUser
+          ? (role == UserRole.cadre)
+          : currentState.consentAccepted,
     );
+    commitState(isNewUser ? _withoutDemoClinicalData(nextState) : nextState);
     if (databaseService.isAvailable) {
       unawaited(_hydrateOrSeedFirestore(user));
     }
@@ -323,17 +329,14 @@ extension AuthActions on AppController {
         demo: false,
       );
       commitState(
-        currentState.copyWith(
-          users: _upsertUser(user),
-          currentUserId: user.id,
-          onboardingSeen: false,
-          consentAccepted: role == UserRole.cadre,
-          landingSeen: true,
-          roster: role == UserRole.cadre ? const [] : currentState.roster,
-          sessions: role == UserRole.cadre ? const [] : currentState.sessions,
-          posyanduName: role == UserRole.cadre ? '' : currentState.posyanduName,
-          posyanduArea: role == UserRole.cadre ? '' : currentState.posyanduArea,
-          assignedNakesIds: const {},
+        _withoutDemoClinicalData(
+          currentState.copyWith(
+            users: _upsertUser(user),
+            currentUserId: user.id,
+            onboardingSeen: false,
+            consentAccepted: role == UserRole.cadre,
+            landingSeen: true,
+          ),
         ),
       );
       if (databaseService.isAvailable) {
@@ -366,17 +369,14 @@ extension AuthActions on AppController {
       demo: false,
     );
     commitState(
-      currentState.copyWith(
-        users: [...currentState.users, user],
-        currentUserId: user.id,
-        onboardingSeen: false,
-        consentAccepted: role == UserRole.cadre,
-        landingSeen: true,
-        roster: role == UserRole.cadre ? const [] : currentState.roster,
-        sessions: role == UserRole.cadre ? const [] : currentState.sessions,
-        posyanduName: role == UserRole.cadre ? '' : currentState.posyanduName,
-        posyanduArea: role == UserRole.cadre ? '' : currentState.posyanduArea,
-        assignedNakesIds: const {},
+      _withoutDemoClinicalData(
+        currentState.copyWith(
+          users: [...currentState.users, user],
+          currentUserId: user.id,
+          onboardingSeen: false,
+          consentAccepted: role == UserRole.cadre,
+          landingSeen: true,
+        ),
       ),
     );
     return null;
@@ -855,7 +855,8 @@ extension AuthActions on AppController {
           name: u.name,
           email: u.email,
           role: u.role,
-          posyanduId: codeRecord.posyanduId ?? claimedChild!.posyanduId ?? 'p_melati',
+          posyanduId:
+              codeRecord.posyanduId ?? claimedChild!.posyanduId ?? 'p_melati',
           avatarAsset: u.avatarAsset,
           demo: u.demo,
           authUid: u.authUid,
@@ -886,7 +887,9 @@ extension AuthActions on AppController {
     }
     final clean = rawCode.trim().toUpperCase();
     if (clean.isEmpty) return 'Masukkan kode Posyandu terlebih dahulu.';
-    if (!clean.startsWith('POSYANDU') && !clean.startsWith('NR') && clean.length < 4) {
+    if (!clean.startsWith('POSYANDU') &&
+        !clean.startsWith('NR') &&
+        clean.length < 4) {
       return 'Kode Posyandu tidak valid.';
     }
     final updatedUsers = currentState.users.map((u) {

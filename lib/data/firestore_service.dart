@@ -245,24 +245,18 @@ class FirestoreService implements DatabaseService {
         );
       }
 
-      // 4. Baca catatan makan hanya untuk subjek yang berhak diakses
-      final allowedSubjectIds = <String>{
-        ...remoteChildren.map((c) => c.id),
-        ...remotePregnancies.map((p) => p.id),
-      };
+      // 4. Baca catatan makan milik ibu. Query wajib dibatasi ownerUid agar
+      // lolos Firestore Rules (rules bukan filter). Kader tidak memakai
+      // diary makan, jadi tidak perlu menarik koleksi ini.
       final remoteLogs = <FoodLog>[];
-      if (allowedSubjectIds.isNotEmpty) {
-        final allIds = allowedSubjectIds.toList();
-        for (var i = 0; i < allIds.length; i += 30) {
-          final chunk = allIds.sublist(i, (i + 30).clamp(0, allIds.length));
-          final logsSnap = await _db
-              .collection('food_logs')
-              .where('subjectId', whereIn: chunk)
-              .get();
-          remoteLogs.addAll(
-            logsSnap.docs.map((doc) => FoodLog.fromJson(doc.data())),
-          );
-        }
+      if (user.role == UserRole.mother) {
+        final logsSnap = await _db
+            .collection('food_logs')
+            .where('ownerUid', isEqualTo: user.id)
+            .get();
+        remoteLogs.addAll(
+          logsSnap.docs.map((doc) => FoodLog.fromJson(doc.data())),
+        );
       }
 
       // 5. Baca roster dan sesi khusus ruang lingkup Posyandu kader
@@ -389,22 +383,29 @@ class FirestoreService implements DatabaseService {
         }
       }
 
-      // 3. Food logs diff
+      // 3. Food logs diff. Hanya log milik pengguna sendiri yang ditulis agar
+      // batch tidak ditolak oleh Firestore Rules (mis. data demo milik akun
+      // lain yang masih tersisa di perangkat).
       final prevLogs = {for (final l in previous.foodLogs) l.id: l};
       final nextLogs = {for (final l in next.foodLogs) l.id: l};
       for (final entry in nextLogs.entries) {
-        if (prevLogs[entry.key] != entry.value) {
+        final log = entry.value;
+        final isOwnLog = log.ownerUid == user.id || log.subjectId == user.id;
+        if (isOwnLog && prevLogs[entry.key] != log) {
           batch.set(
             _db.collection('food_logs').doc(entry.key),
-            entry.value.toJson(),
+            log.toJson(),
             SetOptions(merge: true),
           );
           hasOps = true;
         }
       }
-      for (final removedId in prevLogs.keys) {
-        if (!nextLogs.containsKey(removedId)) {
-          batch.delete(_db.collection('food_logs').doc(removedId));
+      for (final removedEntry in prevLogs.entries) {
+        final removed = removedEntry.value;
+        final isOwnLog =
+            removed.ownerUid == user.id || removed.subjectId == user.id;
+        if (isOwnLog && !nextLogs.containsKey(removedEntry.key)) {
+          batch.delete(_db.collection('food_logs').doc(removedEntry.key));
           hasOps = true;
         }
       }
@@ -493,7 +494,15 @@ class FirestoreService implements DatabaseService {
         SetOptions(merge: true),
       );
 
-      for (final child in state.myChildren) {
+      final childrenToSync = user.role == UserRole.cadre
+          ? state.children.where(
+              (child) =>
+                  child.guardianUid == user.id ||
+                  (user.posyanduId != null &&
+                      child.posyanduId == user.posyanduId),
+            )
+          : state.myChildren;
+      for (final child in childrenToSync) {
         batch.set(
           _db.collection('children').doc(child.id),
           child.toJson(),
@@ -507,7 +516,9 @@ class FirestoreService implements DatabaseService {
           SetOptions(merge: true),
         );
       }
-      for (final log in state.foodLogs) {
+      for (final log in state.foodLogs.where(
+        (log) => log.ownerUid == user.id || log.subjectId == user.id,
+      )) {
         batch.set(
           _db.collection('food_logs').doc(log.id),
           log.toJson(),
@@ -795,7 +806,9 @@ class FirestoreService implements DatabaseService {
       });
 
       await batch.commit();
-      debugPrint('Transaksi kelahiran atomik berhasil di Firestore untuk ${child.nickname}');
+      debugPrint(
+        'Transaksi kelahiran atomik berhasil di Firestore untuk ${child.nickname}',
+      );
       return true;
     } catch (e) {
       debugPrint('Gagal eksekusi transaksi kelahiran atomik: $e');

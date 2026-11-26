@@ -616,6 +616,11 @@ void main() {
         expect(state.currentUser?.role, UserRole.cadre);
         expect(state.currentUser?.authUid, 'fb_kader');
         expect(state.currentUser?.demo, isFalse);
+        expect(state.children, isEmpty);
+        expect(state.pregnancies, isEmpty);
+        expect(state.foodLogs, isEmpty);
+        expect(state.roster, isEmpty);
+        expect(state.sessions, isEmpty);
         expect(state.onboardingSeen, isFalse);
         expect(
           state.consentAccepted,
@@ -679,6 +684,9 @@ void main() {
       expect(state.currentUser?.id, 'fb_reg');
       expect(state.currentUser?.authUid, 'fb_reg');
       expect(state.currentUser?.demo, isFalse);
+      expect(state.children, isEmpty);
+      expect(state.pregnancies, isEmpty);
+      expect(state.foodLogs, isEmpty);
       expect(state.onboardingSeen, isFalse);
       expect(auth.registerCalls, 1);
     });

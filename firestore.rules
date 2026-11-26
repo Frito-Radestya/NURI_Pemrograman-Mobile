@@ -165,26 +165,29 @@ service cloud.firestore {
     }
 
     // 8. Kode penghubung sekali pakai (LinkCode):
-    // - Dibuat oleh issuerUid yang sah
-    // - Penukaran dibatasi (hanya satu kali dari usedAt null ke timestamp)
+    // - Kode bersifat rahasia: hanya boleh diambil per dokumen (get), bukan
+    //   dienumerasi lewat list. Ini mencegah kode keluarga/klaim orang lain
+    //   terbaca massal oleh pengguna terautentikasi mana pun.
+    // - Dibuat oleh issuerUid yang sah.
+    // - Penukaran dibatasi (hanya satu kali dari usedAt null ke timestamp).
     match /link_codes/{codeId} {
-      allow read: if isAuthenticated() && (
+      allow get: if isAuthenticated();
+      allow list: if isAuthenticated() && (
         isOwner(resource.data.issuerUid) ||
-        currentUserDoc().role == 'kader' ||
-        currentUserDoc().role == 'cadre' ||
-        currentUserDoc().role == 'ibu' ||
-        currentUserDoc().role == 'mother' ||
         isAdmin()
       );
       allow create: if isAuthenticated() && (
         isOwner(request.resource.data.issuerUid) ||
         isAdmin()
-      ) && request.resource.data.usedAt == null;
+      ) &&
+        request.resource.data.code == codeId &&
+        request.resource.data.usedAt == null;
       allow update: if isAuthenticated() &&
         resource.data.usedAt == null &&
         request.resource.data.usedAt != null &&
         request.resource.data.code == resource.data.code &&
-        request.resource.data.subjectId == resource.data.subjectId;
+        request.resource.data.subjectId == resource.data.subjectId &&
+        request.resource.data.issuerUid == resource.data.issuerUid;
       allow delete: if isAuthenticated() && (
         isOwner(resource.data.issuerUid) ||
         isAdmin()

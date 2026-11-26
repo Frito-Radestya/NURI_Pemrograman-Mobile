@@ -41,9 +41,11 @@ Di Android, data demo disimpan di SQLite (`nuri.db`) dengan migrasi otomatis dar
 - Firebase diinisialisasi di `main.dart`; bila konfigurasi gagal, aplikasi tetap berjalan dengan penyimpanan lokal.
 - Database: Cloud Firestore dengan offline persistence; aturan keamanan tersedia di `firestore.rules`.
 - Autentikasi: Email/Password dan Google Sign-In aktif.
-- Kredensial akun pengujian awal khusus developer didokumentasikan di `DEV_ACCOUNTS.md` (tidak diekspos di UI publik).
+- Akun demo dibuat otomatis oleh `lib/data/demo_seed.dart` dan dapat dipilih dari layar masuk; kredensial sensitif tidak disimpan di repo publik.
 - Akun kader baru memulai dari kondisi bersih (0 sasaran & 0 sesi posyandu).
 - Di web preview, Firebase belum diinisialisasi sehingga login/registrasi memakai penyimpanan lokal.
+- Terapkan aturan keamanan dengan `firebase deploy --only firestore:rules --project nuri-5cddb` (butuh `firebase login`).
+- Batasi API key Firebase di Google Cloud Console ke paket Android `id.nuri.nuri` dan SHA-1 keystore rilis.
 
 ### Design System 2.0 (Fresh Natural Green)
 
@@ -114,7 +116,8 @@ assets/
   data/                         WHO HFA (LMS harian) + subset TKPI 2017
   fonts/ images/                Nunito, Inter, foto demo
 test/
-  domain_test.dart              57 uji domain, auth, firestore CRUD, otorisasi grant, dan family linking
+  domain_test.dart              uji domain, auth, firestore CRUD, otorisasi grant, dan family linking
+  food_ai_service_test.dart     uji parser hasil Groq Vision
   widget_test.dart              smoke test landing page
 ```
 
@@ -149,7 +152,7 @@ Prinsip utama:
 - Energi, protein, lemak, karbohidrat, serat, zat besi, zinc, kalsium, vitamin A, dan vitamin C.
 - Target harian memakai **AKG Kemenkes 2019**, dipilih otomatis dari usia/jenis kelamin anak atau trimester kehamilan.
 - Nutrisi yang tidak tersedia di TKPI ditampilkan sebagai data belum lengkap, bukan nol.
-- Deteksi foto pada demo **disimulasikan**; jalur pencarian manual TKPI berfungsi penuh.
+- Deteksi foto memakai **Groq Cloud Vision** (butuh internet dan API key); jalur pencarian manual TKPI tetap berfungsi penuh tanpa internet.
 
 ### Kehamilan
 
@@ -176,7 +179,7 @@ Nama, usia, dan nominal mengikuti skenario PRD/screenshot. Data ini fiktif dan h
 
 ```bash
 flutter analyze   # harus: No issues found!
-flutter test      # 58 test lulus
+flutter test      # 67 test lulus
 ```
 
 Cakupan test:
@@ -201,8 +204,8 @@ Ini adalah demo lokal untuk mata kuliah, bukan produk produksi:
 
 1. **Firebase Auth & Firestore aktif.** Login, registrasi, logout, reset password, dan sinkronisasi data (anak, pengukuran, kehamilan, catatan makan, sasaran roster, sesi) terhubung ke Firestore dengan persistensi lokal SQLite. Cloud Functions, FCM, App Check, dan Crashlytics belum aktif.
 2. **Sinkronisasi dua arah ke Firestore.** Tombol "Sinkronkan" mengirim dan menarik data dari Firestore; integrasi e-PPGBM eksternal belum diimplementasikan.
-3. **Deteksi makanan disimulasikan.** Tidak ada model TFLite/dataset (PRD OQ-5). Jalur manual TKPI tetap lengkap.
-4. **Scan QR disimulasikan.** Kode keluarga/Posyandu dibuat aplikasi; pemindaian kamera dan verifikasi grant server belum ada.
+3. **Deteksi makanan memakai Groq Cloud Vision.** Butuh internet dan API key; hasil AI adalah estimasi, bukan pengukuran laboratorium. Belum ada model TFLite lokal sebagai fallback offline.
+4. **Scan QR memakai kamera perangkat.** Kode keluarga/klaim divalidasi sekali pakai di aplikasi dan Firestore; verifikasi grant masih mengandalkan aturan Firestore, belum Cloud Functions.
 5. **Rekap CSV berupa pratinjau + salin.** Berbagi/menyimpan berkas dan integrasi e-PPGBM belum diimplementasikan.
 6. **Edukasi statis.** Artikel dibundel; belum ada CMS/alur draft–tinjau–terbit.
 7. **Web hanya untuk preview.** Target utama Android; di web data berada di `localStorage`.
@@ -215,7 +218,7 @@ Ini adalah demo lokal untuk mata kuliah, bukan produk produksi:
 2. `firebase_core`, `firebase_auth`, dan `cloud_firestore` sudah terpasang. Tambahkan `firebase_messaging`, `firebase_app_check`, dan `firebase_crashlytics` untuk tahap rilis produksi.
 3. Aturan akses peran sudah didefinisikan di `firestore.rules` (Spark plan); Cloud Functions baru diperlukan bila beralih ke paket Blaze.
 4. Mekanisme offline Firestore dan SQLite berjalan bersamaan agar UI tetap instan dan tahan tanpa koneksi.
-5. Tambahkan TFLite dan model makanan saat dataset tersedia (OQ-5), lalu buka jalur foto.
+5. Jalur foto sudah memakai Groq Vision; TFLite dapat ditambahkan sebagai fallback offline saat dataset tersedia (OQ-5).
 
 ---
 
