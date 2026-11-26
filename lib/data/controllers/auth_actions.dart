@@ -112,9 +112,7 @@ extension AuthActions on AppController {
       currentState.copyWith(
         currentUserId: user.id,
         landingSeen: true,
-        assignedNakesIds: user.demo && currentState.assignedNakesIds.isEmpty
-            ? const {'nakes_siti', 'nakes_ratna', 'nakes_hendra'}
-            : currentState.assignedNakesIds,
+        assignedNakesIds: currentState.assignedNakesIds,
       ),
     );
     return null;
@@ -240,9 +238,7 @@ extension AuthActions on AppController {
         currentUserId: user.id,
         onboardingSeen: true,
         landingSeen: true,
-        assignedNakesIds: currentState.assignedNakesIds.isEmpty
-            ? const {'nakes_siti', 'nakes_ratna', 'nakes_hendra'}
-            : currentState.assignedNakesIds,
+        assignedNakesIds: currentState.assignedNakesIds,
       ),
     );
     if (databaseService.isAvailable) {

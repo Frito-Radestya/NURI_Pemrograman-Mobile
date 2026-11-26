@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/theme/app_theme.dart';
@@ -57,12 +58,13 @@ class _NuriBootstrapState extends State<NuriBootstrap> {
       }
     }
 
-    // Parallel asset + prefs loading
+    // Parallel asset + prefs loading + date formatting
     final results = await Future.wait([
       rootBundle.loadString('assets/data/who_hfa_boys.json'),
       rootBundle.loadString('assets/data/who_hfa_girls.json'),
       rootBundle.loadString('assets/data/tkpi_v1.json'),
       SharedPreferences.getInstance(),
+      initializeDateFormatting('id_ID'),
     ]);
 
     final boysJson = results[0] as String;

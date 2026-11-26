@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../data/app_controller.dart';
 import '../../shared/widgets.dart';
 import '../consultation/consultation_widgets.dart';
 import '../consultation/nakes_chat_screen.dart';
@@ -188,6 +189,8 @@ class _StaffScheduleScreenState extends ConsumerState<StaffScheduleScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(appControllerProvider);
+    final assignedIds = state.assignedNakesIds;
     final query = _searchController.text.trim().toLowerCase();
     final filtered = _staffList.where((m) {
       if (_selectedCategory != StaffCategory.all &&
@@ -485,6 +488,23 @@ class _StaffScheduleScreenState extends ConsumerState<StaffScheduleScreen> {
                         padding: const EdgeInsets.only(bottom: 12),
                         child: _StaffCard(
                           staff: staff,
+                          isAssigned: assignedIds.contains(staff.id),
+                          onToggleAssign: (staff.category == StaffCategory.bidan ||
+                                  staff.category == StaffCategory.dokter)
+                              ? () {
+                                  ref
+                                      .read(appControllerProvider.notifier)
+                                      .toggleNakesAssignment(staff.id);
+                                  final willAssign =
+                                      !assignedIds.contains(staff.id);
+                                  showNuriSnack(
+                                    context,
+                                    willAssign
+                                        ? '${staff.name} ditugaskan mendampingi Ibu.'
+                                        : 'Penugasan ${staff.name} dibatalkan.',
+                                  );
+                                }
+                              : null,
                           onStatusChanged: (newStatus) =>
                               _updateStatus(staff.id, newStatus),
                           onChat: () {
@@ -602,11 +622,15 @@ class _StaffCard extends StatelessWidget {
     required this.staff,
     required this.onStatusChanged,
     required this.onChat,
+    this.isAssigned = false,
+    this.onToggleAssign,
   });
 
   final StaffMember staff;
   final ValueChanged<StaffWorkStatus> onStatusChanged;
   final VoidCallback onChat;
+  final bool isAssigned;
+  final VoidCallback? onToggleAssign;
 
   @override
   Widget build(BuildContext context) {
@@ -710,7 +734,54 @@ class _StaffCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              if (onToggleAssign != null) ...[
+                const SizedBox(width: 8),
+                InkWell(
+                  onTap: onToggleAssign,
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isAssigned
+                          ? AppColors.primary
+                          : AppColors.surfaceSubtle,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isAssigned
+                            ? AppColors.primary
+                            : AppColors.line,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isAssigned
+                              ? Icons.check_circle_rounded
+                              : Icons.add_circle_outline_rounded,
+                          size: 13,
+                          color: isAssigned ? Colors.white : AppColors.muted,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isAssigned ? 'Ditugaskan' : 'Tugaskan',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: isAssigned
+                                ? Colors.white
+                                : AppColors.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(width: 6),
               InkWell(
                 onTap: onChat,
                 borderRadius: BorderRadius.circular(10),

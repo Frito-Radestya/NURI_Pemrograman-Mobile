@@ -37,27 +37,36 @@ class KaderQuickMenu extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _KaderMenuItem(
-              icon: Icons.groups_rounded,
-              label: 'Daftar Sasaran',
-              onTap: onRoster,
-            )),
-            Expanded(child: _KaderMenuItem(
-              icon: Icons.qr_code_scanner_rounded,
-              label: 'Scan QR KMS',
-              onTap: onScan,
-            )),
-            Expanded(child: _KaderMenuItem(
-              icon: Icons.person_add_rounded,
-              label: 'Tambah Sasaran',
-              onTap: onAddTarget,
-            )),
-            Expanded(child: _KaderMenuItem(
-              icon: Icons.badge_rounded,
-              label: 'Jadwal Tim',
-              onTap: onNakes,
-            )),
+            Expanded(
+              child: _KaderMenuItem(
+                icon: Icons.groups_rounded,
+                label: 'Daftar Sasaran',
+                onTap: onRoster,
+              ),
+            ),
+            Expanded(
+              child: _KaderMenuItem(
+                icon: Icons.qr_code_scanner_rounded,
+                label: 'Scan QR KMS',
+                onTap: onScan,
+              ),
+            ),
+            Expanded(
+              child: _KaderMenuItem(
+                icon: Icons.person_add_rounded,
+                label: 'Tambah Sasaran',
+                onTap: onAddTarget,
+              ),
+            ),
+            Expanded(
+              child: _KaderMenuItem(
+                icon: Icons.badge_rounded,
+                label: 'Jadwal Tim',
+                onTap: onNakes,
+              ),
+            ),
           ],
         ),
       ],
@@ -85,34 +94,41 @@ class _KaderMenuItem extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(16),
       child: Column(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                gradient: AppGradients.button,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: AppShadows.glow,
-              ),
-              child: Icon(
-                icon,
-                size: 24,
-                color: Colors.white,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              gradient: AppGradients.button,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: AppShadows.glow,
+            ),
+            child: Icon(
+              icon,
+              size: 24,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: 28,
+            child: Center(
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.primary,
+                  height: 1.2,
+                ),
               ),
             ),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.primary,
-              ),
-            ),
-          ],
+          ),
+        ],
       ),
     );
   }

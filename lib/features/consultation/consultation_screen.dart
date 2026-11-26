@@ -48,7 +48,7 @@ class ConsultationScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(appControllerProvider);
-    final isCadre = state.isCadre;
+    final isCadre = state.isCadre || state.isAdmin;
     final connected = state.isPosyanduConnected;
     final assignedIds = state.assignedNakesIds;
     final visibleNakes = isCadre
