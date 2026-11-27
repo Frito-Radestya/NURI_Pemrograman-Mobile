@@ -5,6 +5,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../domain/models.dart';
 import '../../../domain/pregnancy/pregnancy_calculator.dart';
 import '../../../shared/widgets.dart';
+import 'fetal_illustration.dart';
 
 class MotherPregnancyHero extends StatelessWidget {
   const MotherPregnancyHero({
@@ -108,42 +109,153 @@ class MotherPregnancyHero extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          // ── Perkembangan Si Kecil ──
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(13),
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.child_care_rounded,
-                  size: 19,
-                  color: AppColors.leafGreen,
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    'Si Kecil ${progress.sizeLabel}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
+                Row(
+                  children: [
+                    Icon(
+                      Icons.favorite_rounded,
+                      size: 15,
+                      color: AppColors.leafGreen.withValues(alpha: 0.9),
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Perkembangan Si Kecil',
+                      style: TextStyle(
+                        fontFamily: 'Nunito',
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  '±${progress.fetalWeightG} g',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white.withValues(alpha: 0.82),
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    // Fetal illustration
+                    Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                      child: FetalIllustration(
+                        stage: progress.fetalStage,
+                        weeks: progress.weeks,
+                        size: 90,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    // Size info
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Comparison object
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.straighten_rounded,
+                                size: 13,
+                                color: AppColors.leafGreen,
+                              ),
+                              const SizedBox(width: 5),
+                              Expanded(
+                                child: Text(
+                                  'Sebesar ${progress.comparisonObject}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          // Length & weight
+                          Row(
+                            children: [
+                              _SizeChip(
+                                icon: Icons.height_rounded,
+                                value: progress.fetalLengthCm >= 1
+                                    ? '${progress.fetalLengthCm.toStringAsFixed(1)} cm'
+                                    : '${(progress.fetalLengthCm * 10).toStringAsFixed(0)} mm',
+                              ),
+                              const SizedBox(width: 6),
+                              _SizeChip(
+                                icon: Icons.monitor_weight_outlined,
+                                value: progress.fetalWeightG >= 1000
+                                    ? '${(progress.fetalWeightG / 1000).toStringAsFixed(1)} kg'
+                                    : '${progress.fetalWeightG} g',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          // Development description
+                          Text(
+                            progress.developmentDescription,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              height: 1.4,
+                              color: Colors.white.withValues(alpha: 0.78),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SizeChip extends StatelessWidget {
+  const _SizeChip({required this.icon, required this.value});
+
+  final IconData icon;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: AppColors.leafGreen),
+          const SizedBox(width: 3),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
         ],
