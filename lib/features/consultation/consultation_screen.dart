@@ -43,6 +43,16 @@ class ConsultationScreen extends ConsumerWidget {
       isReady: true,
       schedule: 'Senin–Sabtu • 08:00–14:00',
     ),
+    NakesItem(
+      id: 'nakes_farida',
+      name: 'dr. Farida Rahmawati',
+      role: 'Dokter Umum Puskesmas Pembina',
+      facility: 'Puskesmas Kelurahan',
+      specialty: 'Skrining KEK Ibu Hamil & USG Dasar',
+      status: 'Siap Konsultasi',
+      isReady: true,
+      schedule: 'Senin–Sabtu • 08:00–14:00',
+    ),
   ];
 
   @override
@@ -307,7 +317,7 @@ class ConsultationScreen extends ConsumerWidget {
                           ),
                           SizedBox(height: 10),
                           Text(
-                            'Menunggu Penugasan Kader',
+                            'Belum Ada Bidan / Dokter Ditugaskan',
                             style: TextStyle(
                               fontFamily: 'Nunito',
                               fontSize: 16,
@@ -316,7 +326,7 @@ class ConsultationScreen extends ConsumerWidget {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Pihak Kader Posyandu sedang mengatur bidan atau dokter yang bersedia, sesuai, dan mampu mendampingi konsultasi Ibu.',
+                            'Kader atau Admin Posyandu belum menugaskan bidan atau dokter pendamping untuk akun Ibu. Kontak dan jadwal konsultasi akan otomatis muncul di sini setelah ditugaskan.',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 12.5,

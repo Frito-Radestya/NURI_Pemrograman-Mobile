@@ -10,12 +10,14 @@ class MotherQuickActions extends StatelessWidget {
     required this.onCamera,
     required this.onAnc,
     required this.onConsultation,
+    this.hasAssignedNakes = true,
   });
 
   final VoidCallback onDiary;
   final VoidCallback onCamera;
   final VoidCallback onAnc;
   final VoidCallback onConsultation;
+  final bool hasAssignedNakes;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +58,8 @@ class MotherQuickActions extends StatelessWidget {
             _QuickActionItem(
               icon: Icons.support_agent_rounded,
               label: 'Tanya Bidan',
-              isPrimary: true,
+              isPrimary: hasAssignedNakes,
+              badge: hasAssignedNakes ? null : 'Menunggu',
               onTap: onConsultation,
             ),
           ],
@@ -72,12 +75,14 @@ class _QuickActionItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.isPrimary = false,
+    this.badge,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
   final bool isPrimary;
+  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -89,20 +94,48 @@ class _QuickActionItem extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: Column(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              gradient: isPrimary ? AppGradients.button : null,
-              color: isPrimary ? null : AppColors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: isPrimary ? AppShadows.glow : null,
-            ),
-            child: Icon(
-              icon,
-              size: 24,
-              color: isPrimary ? Colors.white : AppColors.primary,
-            ),
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  gradient: isPrimary ? AppGradients.button : null,
+                  color: isPrimary ? null : AppColors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: isPrimary ? AppShadows.glow : null,
+                ),
+                child: Icon(
+                  icon,
+                  size: 24,
+                  color: isPrimary ? Colors.white : AppColors.primary,
+                ),
+              ),
+              if (badge != null)
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.amber,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      badge!,
+                      style: const TextStyle(
+                        fontSize: 8.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const SizedBox(height: 5),
           Text(

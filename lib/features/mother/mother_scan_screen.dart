@@ -62,62 +62,15 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
       if (err == null) {
         if (!mounted) return;
         setState(() => _scanning = false);
-        await showDialog<void>(
+        final currentPosyandu = ref.read(appControllerProvider).posyanduName;
+        await showNuriSheet<void>(
           context: context,
-          barrierDismissible: false,
-          builder: (dialogCtx) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24),
-            ),
-            contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 58,
-                  height: 58,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primarySoft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.check_circle_rounded,
-                    color: AppColors.primary,
-                    size: 36,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Tersambung ke Posyandu!',
-                  style: TextStyle(
-                    fontFamily: 'Nunito',
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'QR Posyandu "$upper" berhasil dipindai. Data anak dan jadwal konsultasi bidan kini aktif.',
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: AppColors.onSurfaceVariant,
-                    height: 1.4,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 20),
-                NuriButton(
-                  label: 'Selesai',
-                  onPressed: () {
-                    Navigator.of(dialogCtx).pop();
-                    if (mounted) Navigator.of(context).pop(true);
-                  },
-                ),
-              ],
-            ),
+          builder: (_) => _MotherScanSuccessSheet(
+            posyanduCode: upper,
+            posyanduName: currentPosyandu,
           ),
         );
+        if (mounted) Navigator.of(context).pop(true);
         return;
       }
     }
@@ -156,6 +109,8 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(appControllerProvider);
+    final connected = state.isPosyanduConnected;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
@@ -248,6 +203,43 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
                                 ? AppColors.primary
                                 : Colors.white,
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.pill,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              connected
+                                  ? Icons.link_rounded
+                                  : Icons.link_off_rounded,
+                              size: 13,
+                              color: connected
+                                  ? AppColors.secondaryFixed
+                                  : Colors.white70,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              connected ? 'Tersambung' : 'Belum Sambung',
+                              style: const TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
@@ -461,7 +453,7 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
                     ),
                     const SizedBox(height: 14),
                     NuriButton(
-                      label: 'Ketik Kode Manual',
+                      label: 'Masukkan Kode Manual',
                       icon: Icons.keyboard_alt_outlined,
                       onPressed: _scanning ? null : _manualCode,
                     ),
@@ -471,6 +463,118 @@ class _MotherScanScreenState extends ConsumerState<MotherScanScreen>
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MotherScanSuccessSheet extends StatelessWidget {
+  const _MotherScanSuccessSheet({
+    required this.posyanduCode,
+    required this.posyanduName,
+  });
+
+  final String posyanduCode;
+  final String posyanduName;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: const BoxDecoration(
+                  color: AppColors.mint,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.check_rounded,
+                  color: AppColors.primary,
+                  size: 25,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Posyandu Terhubung!',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Akun Ibu berhasil disambungkan ke Posyandu.',
+                      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryContainer.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  child: const Icon(
+                    Icons.local_hospital_rounded,
+                    color: AppColors.primary,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        posyanduName.isEmpty ? 'Posyandu Terdaftar' : posyanduName,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Kode: $posyanduCode',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          const InfoBanner(
+            title: 'Sinkronisasi Aktif',
+            body: 'Data perkembangan anak dan jadwal penimbangan akan disinkronkan otomatis dengan kader Posyandu.',
+            icon: Icons.sync_rounded,
+          ),
+          const SizedBox(height: 16),
+          NuriButton(
+            label: 'Selesai',
+            icon: Icons.check_circle_outline_rounded,
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
       ),
     );
   }

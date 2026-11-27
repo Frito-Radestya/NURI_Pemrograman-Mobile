@@ -699,8 +699,8 @@ class _RecommendationScreenState extends ConsumerState<RecommendationScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            NuriImage(
-              asset: menu.image,
+            MenuDishIllustration(
+              menu: menu,
               width: double.infinity,
               height: 160,
               radius: 16,

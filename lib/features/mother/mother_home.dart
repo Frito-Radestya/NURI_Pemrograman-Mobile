@@ -523,6 +523,7 @@ class MotherHomeScreen extends ConsumerWidget {
                       ),
                       onConsultation: () =>
                           _push(context, const ConsultationScreen()),
+                      hasAssignedNakes: state.assignedNakesIds.isNotEmpty,
                     ),
                     const SizedBox(height: 16),
                     if (showPregnancy) ...[

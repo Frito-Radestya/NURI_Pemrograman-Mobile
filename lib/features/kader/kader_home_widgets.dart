@@ -113,7 +113,8 @@ class _KaderMenuItem extends StatelessWidget {
           const SizedBox(height: 6),
           SizedBox(
             height: 28,
-            child: Center(
+            child: Align(
+              alignment: Alignment.topCenter,
               child: Text(
                 label,
                 textAlign: TextAlign.center,

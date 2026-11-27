@@ -88,6 +88,29 @@ class _NuriSplashScreenState extends State<NuriSplashScreen>
     });
   }
 
+  static const _layers = [
+    'comp_01_base.png',
+    'comp_02_mother.png',
+    'comp_03_crown_leaves.png',
+    'comp_04_sprout.png',
+    'comp_05_baby.png',
+    'comp_06_medical_cross.png',
+    'comp_07_wordmark_N.png',
+    'comp_07_wordmark_U.png',
+    'comp_07_wordmark_R.png',
+    'comp_07_wordmark_I.png',
+    'comp_08_subtitle.png',
+    'comp_08_motto.png',
+  ];
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    for (final layer in _layers) {
+      precacheImage(AssetImage('assets/png_layers/$layer'), context);
+    }
+  }
+
   void _finish() {
     if (_completed || !mounted) return;
     _completed = true;
