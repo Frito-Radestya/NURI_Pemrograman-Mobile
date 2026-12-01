@@ -1,5 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -24,6 +24,21 @@ import 'features/shell/app_shell.dart';
 import 'features/splash/splash_screen.dart';
 
 // ---------------------------------------------------------------------------
+// Background isolate helper for heavy JSON parsing during splash.
+// ---------------------------------------------------------------------------
+
+(WhoReference, FoodCatalog) _parseStaticReferences(
+  (String, String, String) raw,
+) {
+  final who = WhoReference(
+    boys: WhoLmsTable.fromJsonString(raw.$1),
+    girls: WhoLmsTable.fromJsonString(raw.$2),
+  );
+  final catalog = FoodCatalog.fromJsonString(raw.$3);
+  return (who, catalog);
+}
+
+// ---------------------------------------------------------------------------
 // Bootstrap: shows splash immediately, runs heavy init concurrently.
 // ---------------------------------------------------------------------------
 
@@ -45,26 +60,31 @@ class _NuriBootstrapState extends State<NuriBootstrap> {
   @override
   void initState() {
     super.initState();
-    _runInit();
+    // Defer heavy initialization until right after the first frame paints so
+    // the splash screen appears immediately without main-thread contention.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _runInit();
+    });
   }
 
   Future<void> _runInit() async {
-    // Firebase – fire-and-forget style with timeout
-    if (!kIsWeb) {
-      try {
-        await Firebase.initializeApp().timeout(const Duration(seconds: 4));
-      } catch (error) {
-        debugPrint('Firebase gagal diinisialisasi: $error');
-      }
-    }
+    // Run Firebase init in parallel with local asset, prefs & locale loading
+    // so Firebase latency never blocks local data preparation.
+    final firebaseFuture = !kIsWeb
+        ? Firebase.initializeApp()
+            .timeout(const Duration(seconds: 4))
+            .then<void>((_) {}, onError: (Object error) {
+              debugPrint('Firebase gagal diinisialisasi: $error');
+            })
+        : Future<void>.value();
 
-    // Parallel asset + prefs loading + date formatting
     final results = await Future.wait([
       rootBundle.loadString('assets/data/who_hfa_boys.json'),
       rootBundle.loadString('assets/data/who_hfa_girls.json'),
       rootBundle.loadString('assets/data/tkpi_v1.json'),
       SharedPreferences.getInstance(),
       initializeDateFormatting('id_ID'),
+      firebaseFuture,
     ]);
 
     final boysJson = results[0] as String;
@@ -72,12 +92,15 @@ class _NuriBootstrapState extends State<NuriBootstrap> {
     final tkpiJson = results[2] as String;
     final prefs = results[3] as SharedPreferences;
 
-    final who = WhoReference(
-      boys: WhoLmsTable.fromJsonString(boysJson),
-      girls: WhoLmsTable.fromJsonString(girlsJson),
-    );
+    // Parse heavy WHO & TKPI JSON off the UI thread so splash animation stays 60fps.
+    final parsed = await compute(_parseStaticReferences, (
+      boysJson,
+      girlsJson,
+      tkpiJson,
+    ));
+    final who = parsed.$1;
     WhoReference.setInstance(who);
-    FoodCatalog.setInstance(FoodCatalog.fromJsonString(tkpiJson));
+    FoodCatalog.setInstance(parsed.$2);
 
     AppRepository repository;
     if (kIsWeb) {
@@ -114,29 +137,42 @@ class _NuriBootstrapState extends State<NuriBootstrap> {
 
   @override
   Widget build(BuildContext context) {
-    // Both splash done and init done → show real app
-    if (_splashDone && _initDone) {
-      return ProviderScope(
-        overrides: [
-          localRepositoryProvider.overrideWithValue(_repository),
-          appControllerProvider.overrideWith(
-            () => AppController(
-              _initialState,
-              _repository,
-              authService: FirebaseAuthService(),
-              databaseService: FirestoreService(),
-            ),
-          ),
-        ],
-        child: const NuriApp(),
-      );
-    }
+    final readyForApp = _splashDone && _initDone;
 
-    // Show splash (also acts as loading screen if init is slower)
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(scaffoldBackgroundColor: const Color(0xFFF4F8F2)),
-      home: NuriSplashScreen(onFinished: _onSplashFinished),
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 350),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        child: readyForApp
+            ? ProviderScope(
+                key: const ValueKey('nuri_main_app'),
+                overrides: [
+                  localRepositoryProvider.overrideWithValue(_repository),
+                  appControllerProvider.overrideWith(
+                    () => AppController(
+                      _initialState,
+                      _repository,
+                      authService: FirebaseAuthService(),
+                      databaseService: FirestoreService(),
+                    ),
+                  ),
+                ],
+                child: const NuriApp(),
+              )
+            : MaterialApp(
+                key: const ValueKey('nuri_splash_app'),
+                debugShowCheckedModeBanner: false,
+                theme: ThemeData(
+                  scaffoldBackgroundColor: const Color(0xFF0D631B),
+                ),
+                home: NuriSplashScreen(
+                  isReady: _initDone,
+                  onFinished: _onSplashFinished,
+                ),
+              ),
+      ),
     );
   }
 }

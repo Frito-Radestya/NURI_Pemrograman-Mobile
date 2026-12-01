@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../domain/models.dart';
-import 'landing_models.dart';
 
 class LandingRoleSelectionPage extends StatelessWidget {
   const LandingRoleSelectionPage({
@@ -21,7 +21,8 @@ class LandingRoleSelectionPage extends StatelessWidget {
     final bool isMother = selectedRole == UserRole.mother;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(22, 10, 22, 24),
       child: TweenAnimationBuilder<double>(
         key: const ValueKey('role_page_anim'),
         tween: Tween(begin: 0.0, end: 1.0),
@@ -40,55 +41,61 @@ class LandingRoleSelectionPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: LandingColors.leafGreen.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(99),
+                color: AppColors.primary.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(999),
               ),
               child: const Text(
-                '04 — PILIH PERAN',
+                '04 • PILIH PERAN',
                 style: TextStyle(
-                  fontSize: 11,
+                  fontFamily: 'Inter',
+                  fontSize: 10.5,
                   fontWeight: FontWeight.w800,
-                  color: LandingColors.forestGreen,
+                  color: AppColors.primary,
+                  letterSpacing: 0.8,
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             const Text(
-              'Mulai Perjalanan Bersama NURI',
+              'Mulai Perjalanan\nBersama NURI',
               style: TextStyle(
                 fontFamily: 'Nunito',
-                fontSize: 22,
+                fontSize: 26,
                 fontWeight: FontWeight.w800,
-                color: LandingColors.deepGreen,
-                height: 1.25,
+                color: AppColors.primaryDeep,
+                height: 1.18,
+                letterSpacing: -0.3,
               ),
             ),
             const SizedBox(height: 8),
             Text(
-              'Pilih peran untuk mendapatkan pengalaman aplikasi yang sesuai kebutuhanmu.',
+              'Pilih peran agar tampilan dan fitur NURI disesuaikan dengan kebutuhanmu.',
               style: TextStyle(
+                fontFamily: 'Inter',
                 fontSize: 13.5,
                 height: 1.5,
-                color: LandingColors.charcoal.withValues(alpha: 0.85),
+                color: AppColors.onSurfaceVariant.withValues(alpha: 0.9),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 22),
 
-            // Card 1: Saya Ibu / Keluarga
+            // Card 1: Ibu / Keluarga
             LandingRoleCard(
               role: UserRole.mother,
               title: 'Saya Ibu / Keluarga',
-              subtitle: 'Pantau grafik pertumbuhan standar WHO, catat makanan harian, dan cek kecukupan nutrisi anak.',
+              subtitle:
+                  'Pantau kehamilan & grafik tumbuh kembang anak, scan gizi makanan, dan ikuti rekomendasi menu.',
+              highlights: const ['Grafik WHO', 'Scan AI Gizi', 'Ide Menu'],
               iconWidget: Container(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: LandingColors.leafGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.all(7),
                 child: Image.asset(
                   'assets/images/nuri_logo_mark.png',
                   fit: BoxFit.contain,
@@ -100,34 +107,27 @@ class LandingRoleSelectionPage extends StatelessWidget {
                 onSelectRole(UserRole.mother);
               },
             ),
-            const SizedBox(height: 12),
 
-            // Card 2: Saya Kader Posyandu
+            const SizedBox(height: 14),
+
+            // Card 2: Kader Posyandu
             LandingRoleCard(
               role: UserRole.cadre,
               title: 'Saya Kader Posyandu',
-              subtitle: 'Catat pengukuran antropometri balita, skrining cepat risiko stunting, dan kelola data Posyandu.',
+              subtitle:
+                  'Catat penimbangan balita, skrining cepat risiko stunting, dan kelola data sasaran Posyandu.',
+              highlights: const ['Skrining Cepat', 'QR Posyandu', 'Rekap Data'],
               iconWidget: Container(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: LandingColors.leafGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(15),
                 ),
-                child: Center(
-                  child: Container(
-                    width: 26,
-                    height: 26,
-                    decoration: const BoxDecoration(
-                      color: LandingColors.forestGreen,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.add_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
+                child: const Icon(
+                  Icons.local_hospital_rounded,
+                  color: AppColors.primary,
+                  size: 24,
                 ),
               ),
               isSelected: selectedRole == UserRole.cadre,
@@ -137,28 +137,60 @@ class LandingRoleSelectionPage extends StatelessWidget {
               },
             ),
 
-            const SizedBox(height: 22),
+            const SizedBox(height: 28),
 
+            // Primary Gradient CTA Button
             SizedBox(
               width: double.infinity,
-              height: 52,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: LandingColors.forestGreen,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(26),
+              height: 54,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      AppColors.primary,
+                      AppColors.primaryContainer,
+                    ],
                   ),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
-                onPressed: onConfirmRole,
-                child: Text(
-                  isMother
-                      ? 'Lanjutkan sebagai Ibu / Keluarga →'
-                      : 'Lanjutkan sebagai Kader Posyandu →',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                  ),
+                  onPressed: onConfirmRole,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          isMother
+                              ? 'Lanjut sebagai Ibu / Keluarga'
+                              : 'Lanjut sebagai Kader Posyandu',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'Nunito',
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(Icons.arrow_forward_rounded, size: 19),
+                    ],
                   ),
                 ),
               ),
@@ -179,6 +211,7 @@ class LandingRoleCard extends StatelessWidget {
     required this.iconWidget,
     required this.isSelected,
     required this.onTap,
+    this.highlights = const [],
   });
 
   final UserRole role;
@@ -187,93 +220,129 @@ class LandingRoleCard extends StatelessWidget {
   final Widget iconWidget;
   final bool isSelected;
   final VoidCallback onTap;
+  final List<String> highlights;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          color: isSelected ? const Color(0xFFF6FCF4) : Colors.white,
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: isSelected
-                ? LandingColors.forestGreen
-                : LandingColors.forestGreen.withValues(alpha: 0.2),
-            width: 2,
+                ? AppColors.primary
+                : AppColors.primary.withValues(alpha: 0.14),
+            width: isSelected ? 2 : 1.2,
           ),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: LandingColors.forestGreen.withValues(alpha: 0.12),
-                    blurRadius: 20,
-                    offset: const Offset(0, 6),
-                  ),
-                ]
-              : [],
+          boxShadow: [
+            BoxShadow(
+              color: isSelected
+                  ? AppColors.primary.withValues(alpha: 0.14)
+                  : Colors.black.withValues(alpha: 0.04),
+              blurRadius: isSelected ? 20 : 10,
+              offset: const Offset(0, 6),
+            ),
+          ],
         ),
-        child: Row(
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            iconWidget,
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontFamily: 'Nunito',
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w800,
-                      color: LandingColors.deepGreen,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      height: 1.4,
-                      color: LandingColors.charcoal.withValues(alpha: 0.8),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(
-              width: 22,
-              height: 22,
-              margin: const EdgeInsets.only(top: 2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected
-                    ? LandingColors.forestGreen
-                    : Colors.transparent,
-                border: Border.all(
-                  color: isSelected
-                      ? LandingColors.forestGreen
-                      : const Color(0xFFBFCABA),
-                  width: 2,
-                ),
-              ),
-              child: isSelected
-                  ? Center(
-                      child: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                iconWidget,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontFamily: 'Nunito',
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryDeep,
                         ),
                       ),
-                    )
-                  : null,
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12.5,
+                          height: 1.45,
+                          color:
+                              AppColors.onSurfaceVariant.withValues(alpha: 0.9),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 10),
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 24,
+                  height: 24,
+                  margin: const EdgeInsets.only(top: 2),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isSelected ? AppColors.primary : Colors.transparent,
+                    border: Border.all(
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.outlineVariant,
+                      width: 2,
+                    ),
+                  ),
+                  child: isSelected
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 15,
+                          color: Colors.white,
+                        )
+                      : null,
+                ),
+              ],
             ),
+            if (highlights.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final tag in highlights)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.primary.withValues(alpha: 0.10)
+                            : AppColors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        tag,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected
+                              ? AppColors.primaryDark
+                              : AppColors.muted,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
