@@ -14,6 +14,21 @@ NURI adalah aplikasi Flutter Android (juga dapat dipreview di web) dengan tiga p
 
 ---
 
+## Download Aplikasi (Android APK)
+
+[![Download NURI APK](https://img.shields.io/badge/Download-NURI%20v1.0.0%20(.APK)-0D631B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Frito-Radestya/NURI_Pemrograman-Mobile/releases/download/v1.0.0/NURI-v1.0.0-release.apk)
+[![GitHub Releases](https://img.shields.io/github/v/release/Frito-Radestya/NURI_Pemrograman-Mobile?style=for-the-badge&color=2E7D32)](https://github.com/Frito-Radestya/NURI_Pemrograman-Mobile/releases/latest)
+
+- **Unduh Langsung (v1.0.0):** [NURI-v1.0.0-release.apk](https://github.com/Frito-Radestya/NURI_Pemrograman-Mobile/releases/download/v1.0.0/NURI-v1.0.0-release.apk)
+- **Semua Versi Rilis:** [GitHub Releases](https://github.com/Frito-Radestya/NURI_Pemrograman-Mobile/releases)
+
+**Cara instalasi di Android:**
+1. Ketuk tombol **Download NURI v1.0.0 (.APK)** di atas.
+2. Buka file `NURI-v1.0.0-release.apk` yang sudah diunduh.
+3. Jika muncul peringatan keamanan, aktifkan **Izinkan instalasi dari sumber tidak dikenal** (*Install unknown apps*), lalu ketuk **Install**.
+
+---
+
 ## Cara menjalankan
 
 Prasyarat: Flutter 3.47+ / Dart 3.13+ dan Android SDK untuk build APK.
