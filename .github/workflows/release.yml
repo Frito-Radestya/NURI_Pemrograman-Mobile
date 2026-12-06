@@ -1,0 +1,68 @@
+name: Release Android APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Build APK & Publish GitHub Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Rename release APK
+        run: |
+          TAG="${GITHUB_REF_NAME:-v1.0.0}"
+          cp build/app/outputs/flutter-apk/app-release.apk "NURI-${TAG}-release.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: "NURI ${{ github.ref_name }}"
+          body: |
+            ## NURI — Nutrisi & Risiko Stunting Indonesia (${{ github.ref_name }})
+
+            Aplikasi pendamping tumbuh kembang ibu hamil, balita, dan kader Posyandu.
+
+            ### Fitur Utama
+            - **Splash Screen & Onboarding Modern**: animasi pembuka emerald 60fps tanpa jeda, onboarding editorial interaktif, dan pemilihan peran (Ibu / Keluarga & Kader Posyandu).
+            - **Pemantauan Pertumbuhan WHO**: pencatatan tinggi/berat badan balita dengan perhitungan Z-Score dan grafik standar WHO.
+            - **Scan Makanan AI & Buku Makan Harian**: kamera live untuk memindai makanan, upload foto dari galeri, dan analisis gizi berbasis TKPI 2017.
+            - **Rekomendasi Menu Gizi Real**: panduan menu balita dan ibu hamil per trimester (TM 1–3) lengkap dengan foto makanan asli & resep.
+            - **Integrasi Kader Posyandu & QR**: sinkronisasi data sasaran, QR Posyandu, jadwal, dan konsultasi.
+
+            ### Cara Instalasi (Android)
+            1. Unduh file `NURI-${{ github.ref_name }}-release.apk` di bagian **Assets** di bawah.
+            2. Buka file APK di perangkat Android kamu (izinkan instalasi dari sumber tidak dikenal jika diminta).
+            3. Selesai — aplikasi NURI siap digunakan.
+          files: |
+            NURI-*-release.apk
+          draft: false
+          prerelease: false
